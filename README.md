@@ -1,6 +1,6 @@
 # living-room-201
 
-Room 201 living room — empty-room 3D reproduction built with Three.js.
+Room 201 living room — empty-room 3D reproduction built with Three.js (v2: real PBR textures and a photo-based window view).
 
 Open `index.html` or visit the GitHub Pages site to orbit the empty room:
 entrance viewpoint by default, with preset viewpoints and a ceiling toggle.
