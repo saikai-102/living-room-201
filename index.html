@@ -76,11 +76,12 @@ function frameObject(obj){
   const box = new THREE.Box3().setFromObject(obj);
   const center = box.getCenter(new THREE.Vector3());
   const size = box.getSize(new THREE.Vector3());
-  const radius = Math.max(size.x, size.y, size.z);
-  // Start inside-ish: entrance-side elevated view toward room centre
-  camera.position.set(center.x + radius*0.55, center.y + radius*0.42, center.z + radius*0.75);
-  controls.target.copy(center);
-  homePos = camera.position.clone(); homeTarget = center.clone();
+  // Start INSIDE the room: offset toward one corner, at standing eye height,
+  // looking toward the room centre at ~1.2 m height.
+  const eyeY = box.min.y + 1.55;
+  camera.position.set(center.x + size.x*0.30, eyeY, center.z + size.z*0.30);
+  controls.target.set(center.x - size.x*0.05, box.min.y + 1.15, center.z - size.z*0.05);
+  homePos = camera.position.clone(); homeTarget = controls.target.clone();
   controls.update();
 }
 document.getElementById('btnReset').addEventListener('click', ()=>{
@@ -90,6 +91,9 @@ document.getElementById('btnReset').addEventListener('click', ()=>{
 const loader = new GLTFLoader();
 loader.load('model.glb',
   (gltf)=>{
+    // The photographic street-relief backdrop uses Blender camera projection,
+    // which glTF cannot reproduce (it renders distorted) — hide it in the web viewer.
+    gltf.scene.traverse((o)=>{ if(/street relief/i.test(o.name||'')) o.visible = false; });
     scene.add(gltf.scene);
     frameObject(gltf.scene);
     document.getElementById('loading').style.display='none';
