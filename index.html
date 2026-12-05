@@ -73,7 +73,17 @@ scene.add(fill);
 
 let homePos = null, homeTarget = null;
 function frameObject(obj){
-  const box = new THREE.Box3().setFromObject(obj);
+  // Bounding box of VISIBLE meshes only — the hidden street-relief backdrop
+  // extends far beyond the room and would throw the camera off.
+  const box = new THREE.Box3();
+  const tmp = new THREE.Box3();
+  obj.traverse((o)=>{
+    if(o.isMesh && o.visible){
+      tmp.setFromObject(o);
+      if(isFinite(tmp.min.x) && tmp.getSize(new THREE.Vector3()).length() < 60) box.union(tmp);
+    }
+  });
+  if(box.isEmpty()) box.setFromObject(obj);
   const center = box.getCenter(new THREE.Vector3());
   const size = box.getSize(new THREE.Vector3());
   // Start INSIDE the room: offset toward one corner, at standing eye height,
@@ -100,7 +110,7 @@ loader.load('model.glb',
     document.getElementById('hud').style.display='block';
   },
   (xhr)=>{ if(xhr.total){ document.getElementById('loading').textContent =
-      'モデル読み込み中… ' + Math.round(xhr.loaded/xhr.total*100) + '%'; } },
+      'モデル読み込み中… ' + Math.min(99, Math.round(xhr.loaded/xhr.total*100)) + '%'; } },
   (err)=>{ document.getElementById('loading').textContent = '読み込みに失敗しました: ' + err.message; }
 );
 
